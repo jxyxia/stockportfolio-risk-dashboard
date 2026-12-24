@@ -6,8 +6,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://portfolio-risk-dashboard-dusky.vercel.app"),
   title: "Portfolio Risk Dashboard",
-  description: "Real-time portfolio risk analytics",
+  description: "Volatility, Sharpe ratio, Value at Risk and drawdown for any stock portfolio.",
 };
 
 export default function RootLayout({
