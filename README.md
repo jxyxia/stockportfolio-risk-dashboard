@@ -152,7 +152,13 @@ npm install
 npm run dev
 ```
 
-The frontend expects the backend running at `http://localhost:8000` by default (see `frontend/lib/api.ts`).
+The frontend calls the deployed API by default. To use a local backend, set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `frontend/.env.local`.
+
+**Tests**
+```bash
+cd backend
+python -m pytest
+```
 
 ---
 

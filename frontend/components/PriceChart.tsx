@@ -21,7 +21,7 @@ export default function PriceChart({ data, tickers }: Props) {
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#1C2230" />
-          <XAxis dataKey="Date" tick={{ fontSize: 10, fill: "#8B92A5" }} />
+          <XAxis dataKey="Date" tickFormatter={(d) => String(d).slice(0, 10)} tick={{ fontSize: 10, fill: "#8B92A5" }} />
           <YAxis tick={{ fontSize: 10, fill: "#8B92A5" }} />
           <Tooltip
             contentStyle={{
@@ -32,6 +32,7 @@ export default function PriceChart({ data, tickers }: Props) {
               fontFamily: "var(--font-mono)",
             }}
             labelStyle={{ color: "#8B92A5" }}
+            labelFormatter={(d) => String(d).slice(0, 10)}
             formatter={(value, name) => [`$${Number(value ?? 0).toFixed(2)}`, name as string]}
           />
           <Legend wrapperStyle={{ fontSize: "12px", fontFamily: "var(--font-sans)" }} />
@@ -43,6 +44,7 @@ export default function PriceChart({ data, tickers }: Props) {
               stroke={COLORS[i % COLORS.length]}
               dot={false}
               strokeWidth={2}
+              isAnimationActive={false}
             />
           ))}
         </LineChart>
