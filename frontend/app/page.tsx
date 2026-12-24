@@ -27,11 +27,12 @@ export default function Home() {
     try {
       const priceData = await getPrices(tickers);
       const metricsData = await getMetrics(tickers, weights);
+      const drawdownData = await getDrawdown(tickers, weights);
+      // Update everything together so charts never render half-loaded results.
       setPrices(priceData);
       setMetrics(metricsData);
-      setTickerList(tickers.split(",").map((t) => t.trim().toUpperCase()));
-      const drawdownData = await getDrawdown(tickers, weights);
       setDrawdown(drawdownData);
+      setTickerList([...new Set(tickers.split(",").map((t) => t.trim().toUpperCase()))]);
     } catch (err) {
      setError(err instanceof Error ? err.message : "Failed to fetch data.");
     } finally {

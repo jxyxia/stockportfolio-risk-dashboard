@@ -1,3 +1,5 @@
+import math
+
 from fastapi import APIRouter, HTTPException
 from app.services.data_fetcher import fetch_prices
 from app.services.risk_calculations import (
@@ -9,10 +11,14 @@ from app.config import RISK_FREE_RATE, DEFAULT_PERIOD
 
 router = APIRouter()
 
-@router.get("/api/metrics", response_model=MetricsResponse)
-def get_metrics(tickers: str, weights: str, period: str = DEFAULT_PERIOD):
+
+def parse_portfolio(tickers: str, weights: str) -> dict[str, float]:
+    """Validate the query params and return a ticker -> weight mapping."""
     ticker_list = [t.strip().upper() for t in tickers.split(",")]
-    weight_list = [float(w.strip()) for w in weights.split(",")]
+    try:
+        weight_list = [float(w.strip()) for w in weights.split(",")]
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Weights must be numbers, e.g. 0.5,0.5.")
 
     if len(ticker_list) != len(weight_list):
         raise HTTPException(
@@ -21,15 +27,25 @@ def get_metrics(tickers: str, weights: str, period: str = DEFAULT_PERIOD):
         )
 
     weight_sum = sum(weight_list)
-    if abs(weight_sum - 1.0) > 0.01:
+    if not math.isfinite(weight_sum) or abs(weight_sum - 1.0) > 0.01:
         raise HTTPException(
             status_code=400,
             detail=f"Weights must sum to 1.0 (currently sum to {weight_sum:.2f})."
         )
 
-    prices = fetch_prices(ticker_list, period)
+    portfolio: dict[str, float] = {}
+    for ticker, weight in zip(ticker_list, weight_list):
+        portfolio[ticker] = portfolio.get(ticker, 0.0) + weight
+    return portfolio
+
+
+@router.get("/api/metrics", response_model=MetricsResponse)
+def get_metrics(tickers: str, weights: str, period: str = DEFAULT_PERIOD):
+    portfolio = parse_portfolio(tickers, weights)
+
+    prices = fetch_prices(list(portfolio), period)
     returns = calculate_returns(prices)
-    port_returns = portfolio_returns(returns, weight_list)
+    port_returns = portfolio_returns(returns, portfolio)
 
     return MetricsResponse(
         annualized_volatility=volatility(port_returns),
@@ -41,12 +57,11 @@ def get_metrics(tickers: str, weights: str, period: str = DEFAULT_PERIOD):
 
 @router.get("/api/drawdown")
 def get_drawdown_series(tickers: str, weights: str, period: str = DEFAULT_PERIOD):
-    ticker_list = [t.strip().upper() for t in tickers.split(",")]
-    weight_list = [float(w.strip()) for w in weights.split(",")]
+    portfolio = parse_portfolio(tickers, weights)
 
-    prices = fetch_prices(ticker_list, period)
+    prices = fetch_prices(list(portfolio), period)
     returns = calculate_returns(prices)
-    port_returns = portfolio_returns(returns, weight_list)
+    port_returns = portfolio_returns(returns, portfolio)
 
     cumulative = (1 + port_returns).cumprod()
     running_max = cumulative.cummax()

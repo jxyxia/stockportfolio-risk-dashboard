@@ -22,7 +22,7 @@ export default function DrawdownChart({ data }: Props) {
       <ResponsiveContainer width="100%" height={250}>
         <AreaChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#1C2230" />
-          <XAxis dataKey="Date" tick={{ fontSize: 10, fill: "#8B92A5" }} />
+          <XAxis dataKey="Date" tickFormatter={(d) => String(d).slice(0, 10)} tick={{ fontSize: 10, fill: "#8B92A5" }} />
           <YAxis
             tick={{ fontSize: 10, fill: "#8B92A5" }}
             tickFormatter={(v) => `${(v * 100).toFixed(0)}%`}
@@ -36,6 +36,7 @@ export default function DrawdownChart({ data }: Props) {
               fontFamily: "var(--font-mono)",
             }}
             labelStyle={{ color: "#8B92A5" }}
+            labelFormatter={(d) => String(d).slice(0, 10)}
             formatter={(value) => {
               const resolvedValue =
                 typeof value === "number"
@@ -52,6 +53,7 @@ export default function DrawdownChart({ data }: Props) {
             stroke="#F87171"
             fill="#F87171"
             fillOpacity={0.3}
+            isAnimationActive={false}
           />
         </AreaChart>
       </ResponsiveContainer>

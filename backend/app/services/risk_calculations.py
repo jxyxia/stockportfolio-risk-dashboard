@@ -5,8 +5,15 @@ from app.config import TRADING_DAYS_PER_YEAR
 def calculate_returns(prices: pd.DataFrame) -> pd.DataFrame:
     return prices.pct_change().dropna()
 
-def portfolio_returns(returns: pd.DataFrame, weights: list[float]) -> pd.Series:
-    return (returns * weights).sum(axis=1)
+def portfolio_returns(returns: pd.DataFrame, weights: dict[str, float]) -> pd.Series:
+    """Combine per-ticker returns using weights matched by ticker name.
+
+    Column order can't be trusted: yfinance returns tickers alphabetically,
+    not in the order the user typed them.
+    """
+    if set(weights) != set(returns.columns):
+        raise ValueError("Weights must cover exactly the tickers in the returns data.")
+    return returns.mul(pd.Series(weights), axis="columns").sum(axis=1)
 
 def volatility(returns: pd.Series, annualized: bool = True) -> float:
     vol = returns.std()
